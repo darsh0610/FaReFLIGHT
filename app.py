@@ -55,14 +55,15 @@ dst = c2.selectbox("To (Destination City)", dst_opts, index=dst_opts.index("Mumb
 
 s_code, d_code = AIRPORT_CODES.get(src, "SRC"), AIRPORT_CODES.get(dst, "DST")
 dist_km = round(haversine(CITIES[src][1], CITIES[src][2], CITIES[dst][1], CITIES[dst][2]))
-f_h, f_m = int(dist_km // 750), int(((dist_km % 750) / 750) * 60 + 35)
+total_mins = round((dist_km / 720) * 60 + 30)
+f_h, f_m = divmod(total_mins, 60)
 
 st.markdown(f"""<div class="route-strip">
     <div style="text-align: left;"><b style="font-size:19px; color:#0F172A;">{s_code}</b><br><span style="font-size:11.5px; color:#64748B;">{src}, {CITIES[src][0]}</span></div>
     <div style="text-align: center; flex: 1; padding: 0 16px;">
-        <span style="font-size:11px; background:#F1F5F9; color:#334155; padding:2px 8px; border-radius:10px; font-weight:600;">📏 {dist_km:,} km • ~{f_h}h {f_m}m</span>
+        <span style="font-size:11.5px; background:#EFF6FF; color:#1D4ED8; padding:3px 10px; border-radius:10px; font-weight:700;">📏 {dist_km:,} km (Aerial) • ⏱ ~{f_h}h {f_m:02d}m</span>
         <div style="border-top: 2px dashed #94A3B8; margin: 7px 0;"></div>
-        <span style="font-size: 10.5px; color: #64748B;">Non-Stop Direct Route</span>
+        <span style="font-size: 10.5px; color: #64748B;">Commercial Non-Stop Airway Route</span>
     </div>
     <div style="text-align: right;"><b style="font-size:19px; color:#0F172A;">{d_code}</b><br><span style="font-size:11.5px; color:#64748B;">{dst}, {CITIES[dst][0]}</span></div>
 </div>""", unsafe_allow_html=True)
