@@ -23,16 +23,35 @@ BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 MODEL_PATH = os.path.join(BASE_DIR, "outputs", "best_model.joblib")
 
 
+def train_fallback_model():
+    from flight_fare_predictor import make_synthetic, build_pipeline, HistGradientBoostingRegressor
+    data = make_synthetic()
+    X = data.drop(columns=["price"])
+    y = data["price"]
+    m = build_pipeline(HistGradientBoostingRegressor(max_iter=100, random_state=42))
+    m.fit(X, y)
+    try:
+        os.makedirs(os.path.dirname(MODEL_PATH), exist_ok=True)
+        joblib.dump(m, MODEL_PATH)
+    except Exception:
+        pass
+    return m
+
+
 @st.cache_resource
-def load_model(mtime):
-    return joblib.load(MODEL_PATH)
+def get_model():
+    if os.path.exists(MODEL_PATH):
+        try:
+            return joblib.load(MODEL_PATH)
+        except Exception:
+            pass
+    return train_fallback_model()
 
 
 try:
-    model_mtime = os.path.getmtime(MODEL_PATH) if os.path.exists(MODEL_PATH) else 0
-    model = load_model(model_mtime)
+    model = get_model()
 except Exception as e:
-    st.error(f"Error loading model: {e}. Please run 'python flight_fare_predictor.py' first.")
+    st.error(f"Error initializing model: {e}")
     st.stop()
 
 cities = sorted(CITIES)
