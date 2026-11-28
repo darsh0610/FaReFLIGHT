@@ -1,6 +1,6 @@
 """
-India Flight Fare Predictor (v2) - Regression Project
-=====================================================
+Fare Flight Predictor (v2) - Regression Project
+===============================================
 Predicts domestic flight ticket price (INR) across 30 Indian cities / 24 states & UTs.
 
 Target (Y): price (Rs)
@@ -87,11 +87,20 @@ CITIES = {
     "Dehradun":           ("Uttarakhand",      30.32, 78.03, 0, 1),
     "Port Blair":         ("Andaman & Nicobar", 11.62, 92.73, 0, 1),
 }
+AIRPORT_CODES = {
+    "Delhi": "DEL", "Mumbai": "BOM", "Pune": "PNQ", "Nagpur": "NAG",
+    "Bengaluru": "BLR", "Hyderabad": "HYD", "Chennai": "MAA", "Coimbatore": "CJB",
+    "Kolkata": "CCU", "Ahmedabad": "AMD", "Surat": "STV", "Jaipur": "JAI",
+    "Udaipur": "UDR", "Lucknow": "LKO", "Varanasi": "VNS", "Patna": "PAT",
+    "Bhubaneswar": "BBI", "Guwahati": "GAU", "Kochi": "COK", "Thiruvananthapuram": "TRV",
+    "Goa": "GOI", "Chandigarh": "IXC", "Amritsar": "ATQ", "Srinagar": "SXR",
+    "Indore": "IDR", "Bhopal": "BHO", "Ranchi": "IXR", "Raipur": "RPR",
+    "Visakhapatnam": "VTZ", "Dehradun": "DED", "Port Blair": "IXZ",
+}
 AIRLINES = {"IndiGo": 1.00, "Air India": 1.25, "Akasa Air": 0.95,
             "Air India Express": 0.92, "SpiceJet": 0.88}
 AIRLINE_P = [0.50, 0.22, 0.08, 0.12, 0.08]
-SLOTS = {"Early_Morning": 1.05, "Morning": 1.12, "Afternoon": 1.00,
-         "Evening": 1.10, "Night": 0.95, "Late_Night": 0.85}
+SLOTS = {"Day": 1.05, "Night": 0.95}
 
 NUM_COLS = ["days_left", "distance_km", "duration_h", "stops", "travel_month",
             "day_of_week", "is_weekend", "peak_season", "same_state",
@@ -184,7 +193,12 @@ def load_data(path=None):
         df = df.rename(columns={"source_city": "source_city", "destination_city": "destination_city",
                                 "duration": "duration_h"})
         df["stops"] = df["stops"].map({"zero": 0, "one": 1, "two_or_more": 2}).fillna(df["stops"])
-        df["departure_time"] = df["departure_time"].str.replace(" ", "_")
+        slot_map = {
+            "Early_Morning": "Day", "Morning": "Day", "Afternoon": "Day",
+            "Evening": "Night", "Night": "Night", "Late_Night": "Night",
+            "Day": "Day", "Night": "Night"
+        }
+        df["departure_time"] = df["departure_time"].str.replace(" ", "_").map(slot_map).fillna("Day")
         df["source_city"] = df["source_city"].replace({"Bangalore": "Bengaluru"})
         df["destination_city"] = df["destination_city"].replace({"Bangalore": "Bengaluru"})
         for side in ("source", "destination"):
@@ -324,7 +338,7 @@ def make_plots(results, fitted, X_te, y_te):
 
 # ------------------------------------------------------------------ 5. PREDICTION API
 def predict_fare(model, source, destination, days_left, travel_date, airline="IndiGo",
-                 departure_time="Morning", stops=None):
+                 departure_time="Day", stops=None):
     """Predict fare (Rs) for an Indian domestic route."""
     s, d = CITIES[source], CITIES[destination]
     dist = float(haversine(s[1], s[2], d[1], d[2]))
@@ -345,9 +359,9 @@ def predict_fare(model, source, destination, days_left, travel_date, airline="In
 
 
 def demo(model):
-    print("\n--- Demo: Ahmedabad -> Delhi, IndiGo, morning, travel 15 Jan 2027 ---")
+    print("\n--- Demo: Ahmedabad -> Delhi, IndiGo, Day, travel 15 Jan 2027 ---")
     for dl in [60, 30, 14, 7, 3, 1]:
-        p = predict_fare(model, "Ahmedabad", "Delhi", dl, "2027-01-15")
+        p = predict_fare(model, "Ahmedabad", "Delhi", dl, "2027-01-15", departure_time="Day")
         print(f"  {dl:>2} days before -> Rs {p:,.0f}")
     print("\n--- Same booking window (14 days) on popular Indian routes ---")
     for a, b in [("Delhi", "Mumbai"), ("Ahmedabad", "Goa"), ("Kolkata", "Guwahati"),

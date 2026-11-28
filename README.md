@@ -1,8 +1,8 @@
-# ✈️ FaReFLIGHT — India Flight Fare Predictor
+# ✈️ Fare Flight Predictor
 
-An end-to-end Machine Learning regression project and interactive **Streamlit** dashboard predicting domestic flight ticket prices across **30 Indian cities** spanning **24 States and Union Territories**.
+An end-to-end Machine Learning regression project and interactive **Streamlit** dashboard predicting fair domestic flight ticket prices across **30 Indian cities** spanning **24 States and Union Territories** with live booking website integrations (Ixigo, MakeMyTrip, EaseMyTrip, Google Flights).
 
-FaReFLIGHT models realistic airline revenue-management dynamics, incorporating non-linear booking window urgency curves, geospatial distance, festive seasons, weekend peaks, and airline pricing tiers.
+FaReFLIGHT models realistic airline revenue-management dynamics, incorporating non-linear booking window urgency curves, geospatial distance, festive seasons, weekend peaks, Day/Night flight demand, and airline pricing tiers.
 
 ---
 
@@ -10,10 +10,12 @@ FaReFLIGHT models realistic airline revenue-management dynamics, incorporating n
 
 - **Geospatial & Route Modeling**: Computes great-circle flight distance using the Haversine formula across 30 major Indian domestic hubs.
 - **Dynamic Pricing & Urgency Curves**: Models ticket escalation as departure approaches using exponential urgency curves.
+- **Day & Night Flight Options**: Departure timing tailored to Day (06:00 - 18:00) and Night (18:00 - 06:00) flight schedules.
 - **Indian Holiday & Peak Season Calendar**: Identifies peak travel windows (Holi, Summer vacation, Independence Day, Diwali/Dussehra, Christmas/New Year).
 - **Multiple Regression Algorithms**: Evaluates Linear Regression, Ridge, Random Forest, HistGradientBoosting, LightGBM, and XGBoost with automated hyperparameter tuning.
 - **Sklearn Pipeline**: Target transformation with $\log(1 + y)$ and $\exp(y) - 1$ handling price skewness, along with standardized numeric scaling and categorical one-hot encoding.
-- **Interactive Streamlit Web App**: Select origin/destination, travel dates, airlines, and departure slots to get instant fare estimates and a dynamic price trajectory graph.
+- **Fair Booking Portal Comparison**: Compares fair prices against major Indian flight portals (**Ixigo**, **MakeMyTrip / BookMyTrip**, **EaseMyTrip**) with pre-filled direct search links and fair price transparency breakdowns.
+- **Interactive Streamlit Web App**: Select origin/destination, travel dates, airlines, and departure slots to get instant fair fare estimates and a dynamic price trajectory graph.
 
 ---
 
