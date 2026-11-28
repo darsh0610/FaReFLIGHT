@@ -4,6 +4,7 @@ Predicts the cheapest fair domestic flight ticket price across 30 Indian cities
 with direct live booking links to MakeMyTrip, Ixigo, EaseMyTrip, and Google Flights.
 """
 import datetime as dt
+import os
 import joblib
 import pandas as pd
 import streamlit as st
@@ -18,14 +19,17 @@ st.set_page_config(
 st.title("✈️ Fare Flight Predictor")
 st.caption("AI-powered predictor calibrated to the cheapest available entry flight fares across 30 Indian cities with live booking portal comparisons")
 
+MODEL_PATH = "outputs/best_model.joblib"
+
 
 @st.cache_resource
-def load_model():
-    return joblib.load("outputs/best_model.joblib")
+def load_model(mtime):
+    return joblib.load(MODEL_PATH)
 
 
 try:
-    model = load_model()
+    model_mtime = os.path.getmtime(MODEL_PATH) if os.path.exists(MODEL_PATH) else 0
+    model = load_model(model_mtime)
 except Exception as e:
     st.error(f"Error loading model: {e}. Please run 'python flight_fare_predictor.py' first.")
     st.stop()

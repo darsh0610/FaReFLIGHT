@@ -352,6 +352,10 @@ def predict_fare(model, source, destination, days_left, travel_date, airline="In
         "source_city": source, "destination_city": destination,
         "source_state": s[0], "destination_state": d[0],
     }])
+    # Defensive guard in case an in-memory cached model expects 'stops'
+    expected = getattr(model, "feature_names_in_", None)
+    if expected is not None and "stops" in expected:
+        row["stops"] = 0
     return float(model.predict(row)[0])
 
 
