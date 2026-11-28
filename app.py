@@ -27,6 +27,15 @@ st.markdown(
     header[data-testid="stHeader"] {
         background: rgba(255, 255, 255, 0.95) !important;
     }
+    div[data-testid="stMetricValue"] {
+        font-size: 1.4rem !important;
+        overflow: visible !important;
+        text-overflow: unset !important;
+        white-space: nowrap !important;
+    }
+    div[data-testid="stMetricLabel"] {
+        font-size: 0.95rem !important;
+    }
     </style>
     """,
     unsafe_allow_html=True
@@ -110,7 +119,7 @@ if st.button("🔍 Predict Cheapest Fare", type="primary", use_container_width=T
     st.markdown("---")
     st.subheader("🎯 Predicted Cheapest Available Fare")
     
-    m1, m2, m3 = st.columns(3)
+    m1, m2, m3 = st.columns([1.0, 1.45, 0.9])
     m1.metric("Lowest Estimated Fare", f"₹ {price:,.0f}", help="Calibrated to lowest available airline ticket for this route & date")
     m2.metric("Cheapest Fair Range", f"₹ {fair_min:,.0f} - ₹ {fair_max:,.0f}")
     m3.metric("Booking Window", f"{days_left} day{'s' if days_left != 1 else ''} left")
