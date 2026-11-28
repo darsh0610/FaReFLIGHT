@@ -19,7 +19,8 @@ st.set_page_config(
 st.title("✈️ Fare Flight Predictor")
 st.caption("AI-powered predictor calibrated to the cheapest available entry flight fares across 30 Indian cities with live booking portal comparisons")
 
-MODEL_PATH = "outputs/best_model.joblib"
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+MODEL_PATH = os.path.join(BASE_DIR, "outputs", "best_model.joblib")
 
 
 @st.cache_resource
