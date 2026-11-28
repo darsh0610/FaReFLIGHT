@@ -16,6 +16,22 @@ st.set_page_config(
     layout="centered"
 )
 
+# Force clean white light theme styling
+st.markdown(
+    """
+    <style>
+    .stApp {
+        background-color: #FFFFFF !important;
+        color: #1E293B !important;
+    }
+    header[data-testid="stHeader"] {
+        background: rgba(255, 255, 255, 0.95) !important;
+    }
+    </style>
+    """,
+    unsafe_allow_html=True
+)
+
 st.title("✈️ Fare Flight Predictor")
 st.caption("AI-powered predictor calibrated to the cheapest available entry flight fares across 30 Indian cities with live booking portal comparisons")
 
