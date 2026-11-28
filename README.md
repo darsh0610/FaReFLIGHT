@@ -1,5 +1,8 @@
 # ✈️ Fare Flight Predictor
 
+[![Streamlit App](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://fareflight.streamlit.app)  
+**🌐 Live Web Application:** [https://fareflight.streamlit.app](https://fareflight.streamlit.app)
+
 An end-to-end Machine Learning regression project and interactive **Streamlit** dashboard predicting fair domestic flight ticket prices across **30 Indian cities** spanning **24 States and Union Territories** with live booking website integrations (Ixigo, MakeMyTrip, EaseMyTrip, Google Flights).
 
 FaReFLIGHT models realistic airline revenue-management dynamics, incorporating non-linear booking window urgency curves, geospatial distance, festive seasons, weekend peaks, Day/Night flight demand, and airline pricing tiers.
