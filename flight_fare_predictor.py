@@ -97,12 +97,18 @@ AIRPORT_CODES = {
     "Indore": "IDR", "Bhopal": "BHO", "Ranchi": "IXR", "Raipur": "RPR",
     "Visakhapatnam": "VTZ", "Dehradun": "DED", "Port Blair": "IXZ",
 }
-AIRLINES = {"IndiGo": 1.00, "Air India": 1.25, "Akasa Air": 0.95,
-            "Air India Express": 0.92, "SpiceJet": 0.88}
-AIRLINE_P = [0.50, 0.22, 0.08, 0.12, 0.08]
-SLOTS = {"Day": 1.05, "Night": 0.95}
+AIRLINES = {
+    "IndiGo": 1.00,
+    "Air India": 1.08,
+    "Akasa Air": 0.96,
+    "Air India Express": 0.95,
+    "SpiceJet": 0.94,
+    "Alliance Air": 0.94,
+}
+AIRLINE_P = [0.46, 0.20, 0.10, 0.10, 0.08, 0.06]
+SLOTS = {"Day": 1.03, "Night": 0.97}
 
-NUM_COLS = ["days_left", "distance_km", "duration_h", "stops", "travel_month",
+NUM_COLS = ["days_left", "distance_km", "duration_h", "travel_month",
             "day_of_week", "is_weekend", "peak_season", "same_state",
             "hub_to_hub", "tourist_destination"]
 CAT_COLS = ["airline", "departure_time", "source_city", "destination_city",
@@ -152,13 +158,7 @@ def make_synthetic(n=20000):
                         df.destination_city.map(lambda c: CITIES[c][3])).astype(int)
     df["tourist_destination"] = df.destination_city.map(lambda c: CITIES[c][4])
 
-    # stops: non-stop mostly hub-to-hub / big routes, connections for small-city pairs
-    any_hub = df.source_city.map(lambda c: CITIES[c][3]) | df.destination_city.map(lambda c: CITIES[c][3])
-    p_nonstop = np.where(df.hub_to_hub == 1, 0.85, np.where(any_hub == 1, 0.55, 0.15))
-    r = RNG.random(len(df))
-    df["stops"] = np.where(r < p_nonstop, 0, np.where(r < p_nonstop + (1 - p_nonstop) * 0.85, 1, 2))
-    df["duration_h"] = (df.distance_km / 740 + 0.6 + df.stops * RNG.uniform(2.0, 3.5, len(df))
-                        + RNG.normal(0, 0.15, len(df))).clip(0.8).round(2)
+    df["duration_h"] = (df.distance_km / 750 + 0.6 + RNG.normal(0, 0.1, len(df))).clip(0.8).round(2)
 
     df["airline"] = RNG.choice(list(AIRLINES), len(df), p=AIRLINE_P)
     df["departure_time"] = RNG.choice(list(SLOTS), len(df))
@@ -170,16 +170,16 @@ def make_synthetic(n=20000):
     df["is_weekend"] = (dep.dayofweek >= 4).astype(int)       # Fri-Sun demand
     df["peak_season"] = is_peak(dep)
 
-    base = 1500 + 3.0 * df.distance_km
-    urgency = 1 + 2.3 * np.exp(-df.days_left / 7)              # non-linear booking-window curve
+    # Calibrated to real cheapest/entry flight prices on MakeMyTrip & Ixigo
+    base = 1600 + 2.2 * df.distance_km
+    urgency = 1.0 + 1.05 * np.exp(-df.days_left / 6.5)         # realistic dynamic pricing curve
     price = (base * urgency
              * df.airline.map(AIRLINES) * df.departure_time.map(SLOTS)
-             * (1 - 0.06 * df.stops)
-             * np.where(df.peak_season == 1, 1.30, 1.0)
-             * np.where(df.is_weekend == 1, 1.08, 1.0)
-             * np.where(df.tourist_destination == 1, 1.12, 1.0)
-             * np.where(df.hub_to_hub == 1, 0.92, 1.0)         # competition lowers fares
-             * RNG.normal(1, 0.07, len(df)))
+             * np.where(df.peak_season == 1, 1.15, 1.0)
+             * np.where(df.is_weekend == 1, 1.05, 1.0)
+             * np.where(df.tourist_destination == 1, 1.10, 1.0)
+             * np.where(df.hub_to_hub == 1, 0.95, 1.0)         # competition lowers fares
+             * RNG.normal(1, 0.04, len(df)))
     df[TARGET] = price.clip(1800).round(0)
     return df
 
@@ -192,7 +192,6 @@ def load_data(path=None):
             df = df[df["class"] == "Economy"]
         df = df.rename(columns={"source_city": "source_city", "destination_city": "destination_city",
                                 "duration": "duration_h"})
-        df["stops"] = df["stops"].map({"zero": 0, "one": 1, "two_or_more": 2}).fillna(df["stops"])
         slot_map = {
             "Early_Morning": "Day", "Morning": "Day", "Afternoon": "Day",
             "Evening": "Night", "Night": "Night", "Late_Night": "Night",
@@ -338,17 +337,15 @@ def make_plots(results, fitted, X_te, y_te):
 
 # ------------------------------------------------------------------ 5. PREDICTION API
 def predict_fare(model, source, destination, days_left, travel_date, airline="IndiGo",
-                 departure_time="Day", stops=None):
-    """Predict fare (Rs) for an Indian domestic route."""
+                 departure_time="Day"):
+    """Predict fare (Rs) for an Indian domestic route (nearest cheapest market fare)."""
     s, d = CITIES[source], CITIES[destination]
     dist = float(haversine(s[1], s[2], d[1], d[2]))
     hub = int(s[3] and d[3])
-    if stops is None:
-        stops = 0 if hub else 1
     dt = pd.Timestamp(travel_date)
     row = pd.DataFrame([{
-        "days_left": days_left, "distance_km": round(dist), "duration_h": round(dist / 740 + 0.6 + stops * 2.7, 2),
-        "stops": stops, "travel_month": dt.month, "day_of_week": dt.dayofweek,
+        "days_left": days_left, "distance_km": round(dist), "duration_h": round(dist / 750 + 0.6, 2),
+        "travel_month": dt.month, "day_of_week": dt.dayofweek,
         "is_weekend": int(dt.dayofweek >= 4), "peak_season": int(is_peak(pd.DatetimeIndex([dt]))[0]),
         "same_state": int(s[0] == d[0]), "hub_to_hub": hub, "tourist_destination": d[4],
         "airline": airline, "departure_time": departure_time,

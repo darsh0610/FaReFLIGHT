@@ -21,16 +21,16 @@ FaReFLIGHT models realistic airline revenue-management dynamics, incorporating n
 
 ## 📊 Model Performance Comparison
 
-Trained and cross-validated across domestic routes:
+Trained and cross-validated across domestic routes targeting lowest market entry fares:
 
 | Model | MAE (₹) | RMSE (₹) | MAPE (%) | $R^2$ Score | CV $R^2$ |
 | :--- | :---: | :---: | :---: | :---: | :---: |
-| **HistGradientBoosting** *(Selected)* | **₹523.05** | **₹777.44** | **5.98%** | **0.978** | **0.974** |
-| **LightGBM** | ₹529.45 | ₹786.44 | 6.01% | 0.978 | 0.974 |
-| **XGBoost** | ₹538.31 | ₹807.37 | 6.12% | 0.976 | 0.972 |
-| **Random Forest** | ₹732.60 | ₹1,114.05 | 8.17% | 0.955 | 0.945 |
-| **Linear Regression** | ₹1,902.03 | ₹2,717.92 | 20.98% | 0.731 | 0.737 |
-| **Ridge** | ₹1,902.03 | ₹2,718.01 | 20.98% | 0.731 | 0.737 |
+| **HistGradientBoosting** *(Selected)* | **₹193.60** | **₹267.26** | **3.48%** | **0.985** | **0.985** |
+| **LightGBM** | ₹194.22 | ₹267.87 | 3.50% | 0.985 | 0.985 |
+| **XGBoost** | ₹195.21 | ₹270.41 | 3.52% | 0.985 | 0.984 |
+| **Random Forest** | ₹246.60 | ₹352.27 | 4.32% | 0.974 | 0.971 |
+| **Ridge** | ₹716.40 | ₹975.57 | 12.51% | 0.804 | 0.804 |
+| **Linear Regression** | ₹716.40 | ₹975.57 | 12.51% | 0.804 | 0.804 |
 
 ---
 
