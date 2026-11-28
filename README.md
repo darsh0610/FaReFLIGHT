@@ -1,0 +1,108 @@
+# ✈️ FaReFLIGHT — India Flight Fare Predictor
+
+An end-to-end Machine Learning regression project and interactive **Streamlit** dashboard predicting domestic flight ticket prices across **30 Indian cities** spanning **24 States and Union Territories**.
+
+FaReFLIGHT models realistic airline revenue-management dynamics, incorporating non-linear booking window urgency curves, geospatial distance, festive seasons, weekend peaks, and airline pricing tiers.
+
+---
+
+## 🌟 Key Features
+
+- **Geospatial & Route Modeling**: Computes great-circle flight distance using the Haversine formula across 30 major Indian domestic hubs.
+- **Dynamic Pricing & Urgency Curves**: Models ticket escalation as departure approaches using exponential urgency curves.
+- **Indian Holiday & Peak Season Calendar**: Identifies peak travel windows (Holi, Summer vacation, Independence Day, Diwali/Dussehra, Christmas/New Year).
+- **Multiple Regression Algorithms**: Evaluates Linear Regression, Ridge, Random Forest, HistGradientBoosting, LightGBM, and XGBoost with automated hyperparameter tuning.
+- **Sklearn Pipeline**: Target transformation with $\log(1 + y)$ and $\exp(y) - 1$ handling price skewness, along with standardized numeric scaling and categorical one-hot encoding.
+- **Interactive Streamlit Web App**: Select origin/destination, travel dates, airlines, and departure slots to get instant fare estimates and a dynamic price trajectory graph.
+
+---
+
+## 📊 Model Performance Comparison
+
+Trained and cross-validated across domestic routes:
+
+| Model | MAE (₹) | RMSE (₹) | MAPE (%) | $R^2$ Score | CV $R^2$ |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| **HistGradientBoosting** *(Selected)* | **₹523.05** | **₹777.44** | **5.98%** | **0.978** | **0.974** |
+| **LightGBM** | ₹529.45 | ₹786.44 | 6.01% | 0.978 | 0.974 |
+| **XGBoost** | ₹538.31 | ₹807.37 | 6.12% | 0.976 | 0.972 |
+| **Random Forest** | ₹732.60 | ₹1,114.05 | 8.17% | 0.955 | 0.945 |
+| **Linear Regression** | ₹1,902.03 | ₹2,717.92 | 20.98% | 0.731 | 0.737 |
+| **Ridge** | ₹1,902.03 | ₹2,718.01 | 20.98% | 0.731 | 0.737 |
+
+---
+
+## 📈 Visualizations & Diagnostics
+
+| Exploratory Data Analysis | Model Performance Comparison |
+| :---: | :---: |
+| ![EDA](eda.png) | ![Model Comparison](model_comparison.png) |
+
+| Feature Importance | Error by State |
+| :---: | :---: |
+| ![Feature Importance](feature_importance.png) | ![Error by State](error_by_state.png) |
+
+---
+
+## 🚀 Quick Start
+
+### 1. Installation
+
+Clone this repository and install the dependencies:
+
+```bash
+git clone https://github.com/<your-username>/FaReFLIGHT.git
+cd FaReFLIGHT
+pip install -r requirements.txt
+```
+
+### 2. Train the Model
+
+To train the regression models, run EDA, generate plots, and export the best model:
+
+```bash
+python flight_fare_predictor.py
+```
+
+*Note: You can also pass a real Kaggle dataset (e.g., `Clean_Dataset.csv`):*
+```bash
+python flight_fare_predictor.py Clean_Dataset.csv
+```
+
+### 3. Run the Streamlit Web Application
+
+Launch the interactive web UI:
+
+```bash
+streamlit run app.py
+```
+
+The app will start at `http://localhost:8501`.
+
+---
+
+## 📂 Project Structure
+
+```text
+FaReFLIGHT/
+├── app.py                     # Streamlit frontend app
+├── flight_fare_predictor.py   # Machine learning pipeline, feature engineering, and model training
+├── requirements.txt           # Project dependencies
+├── .gitignore                 # Git ignore rules
+├── README.md                  # Project documentation
+├── outputs/
+│   ├── best_model.joblib      # Serialized trained model
+│   ├── model_results.csv      # Model metrics comparison
+│   ├── actual_vs_pred.png     # Prediction accuracy scatter plot
+│   └── residuals.png          # Residual error distribution
+├── eda.png                    # Exploratory Data Analysis plots
+├── model_comparison.png       # R2 performance comparison bar chart
+├── feature_importance.png     # Permutation feature importance analysis
+└── error_by_state.png         # Mean absolute error by origin state
+```
+
+---
+
+## 📜 License
+
+MIT License. Feel free to use and adapt this project!
